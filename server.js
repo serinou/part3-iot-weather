@@ -13,8 +13,12 @@ app.use(express.json())
 app.use(express.static("public"))
 app.use('/api',readingRoutes)
 async function fetchAndStore() {
-    const fetch = await fetchWeather()
-    const reading= await Reading.create(fetch)
+    try {
+        const data = await fetchWeather()
+        await Reading.create(data)
+    } catch (error) {
+        console.log(error.message)
+    }
 }
 setInterval(fetchAndStore, 60 * 60 * 1000)
 const PORT = process.env.PORT || 3000;
