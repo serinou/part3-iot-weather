@@ -6,7 +6,7 @@ async function fromOpenMeteo() {
   return {
     temperature: data.current.temperature_2m,
     humidity: data.current.relative_humidity_2m,
-    timestamp: new Date(data.current.time + "Z")
+    timestamp: new Date()
   };
 }
 
@@ -15,11 +15,12 @@ async function fromMetNorway() {
   const { data } = await axios.get(url, {
     headers: { "User-Agent": "bouremad.onrender.com" }
   });
-  const now = data.properties.timeseries[0];
+  const series = data.properties.timeseries;
+  const now = series.filter(t => new Date(t.time) <= new Date()).pop() || series[0];
   return {
     temperature: now.data.instant.details.air_temperature,
     humidity: now.data.instant.details.relative_humidity,
-    timestamp: new Date(now.time)
+    timestamp: new Date()
   };
 }
 
